@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Секретное сообщение ❤️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #050505;
+      color: #e0e0e0;
+      font-family: 'Courier New', Courier, monospace;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Стартовый экран */
+    #intro {
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      cursor: pointer;
+      transition: opacity 0.6s ease;
+    }
+
+    .line {
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 6px;
+      opacity: 0;
+      animation: fadeIn 0.4s forwards;
+    }
+
+    .sys { color: #ff4d4d; }
+    .stat { color: #ff4d4d; }
+    .ready { color: #4dff88; font-weight: bold; }
+
+    .prompt {
+      margin-top: 22px;
+      font-size: 15px;
+      color: #ffffff;
+      opacity: 0;
+      animation: fadeIn 0.5s 0.7s forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 14px 22px;
+      background-color: #6b0f1a;
+      border: 1px solid #ff334b;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(255, 51, 75, 0.35);
+      opacity: 0;
+      animation: fadeIn 0.5s 1.2s forwards;
+      transition: transform 0.15s ease, background-color 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #888888;
+      opacity: 0;
+      animation: fadeIn 0.5s 1.6s forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    /* Контейнер для сердца */
+    #heart-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .love-word {
+      position: absolute;
+      white-space: nowrap;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 500;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.3);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      text-shadow: 0 0 8px rgba(255, 70, 90, 0.4);
+    }
+
+    .love-word.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Пульсация всего сердца после сборки */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.04); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.02); }
+    }
+
+    .pulse {
+      animation: heartbeat 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Экран 1: Протокол -->
+  <div id="intro" onclick="startHeart()">
+    <div class="line"><span class="sys">[system]</span> Initializing heart.PROTOCOL_v2.0 ...</div>
+    <div class="line" style="animation-delay: 0.35s;"><span class="stat">[status]</span> <span class="ready">READY</span></div>
+    <div class="prompt">&gt; Секретное сообщение для тебя, открой его</div>
+    <button class="btn" type="button">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+    <div class="hint">(или просто нажми в любом месте)</div>
+  </div>
+
+  <!-- Экран 2: Сердце из слов -->
+  <div id="heart-stage"></div>
+
+  <script>
+    const phrases = [
+      "Я тебя люблю", "I love you", "Ti amo", "Je t'aime", "Ich liebe dich",
+      "Te amo", "사랑해", "愛してる", "我爱你", "Seni seviyorum",
+      "Eu te amo", "Kocham cię", "Ik hou van jou", "Jag älskar dig",
+      "Σ' αγαπώ", "Anh yêu em", "ฉันรักเธอ", "Aku cinta kamu",
+      "Я тебе кохаю", "मैं तुमसे प्यार करता हूँ"
+    ];
+
+    const colors = [
+      "#ff4d4d", "#ff758f", "#ff8fa3", "#ffb3c1", "#ffffff", "#ffccd5", "#c9184a"
+    ];
+
+    let started = false;
+
+    function startHeart() {
+      if (started) return;
+      started = true;
+
+      const intro = document.getElementById('intro');
+      const stage = document.getElementById('heart-stage');
+
+      intro.style.opacity = '0';
+      setTimeout(() => {
+        intro.style.display = 'none';
+        stage.style.display = 'flex';
+        buildHeart(stage);
+      }, 550);
+    }
+
+    function buildHeart(container) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Масштаб сердца под размер экрана телефона или ПК
+      const scale = Math.min(w, h) / 36;
+      const centerX = w / 2;
+      const centerY = h / 2 - 10;
+
+      const points = [];
+
+      // Генерируем сетку внутри математической формулы сердца
+      for (let y = -15; y <= 14; y += 1.25) {
+        for (let x = -16; x <= 16; x += 2.3) {
+          // Сдвигаем четные ряды для плотной красивой кладки текста
+          const offsetX = (Math.round(y * 10) % 2 === 0) ? 0.8 : -0.4;
+          const nx = (x + offsetX) / 15;
+          const ny = -y / 14; // переворачиваем ось Y для экрана
+
+          // Формула сердца: (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0
+          const equation = Math.pow(nx * nx + ny * ny - 1, 3) - (nx * nx * Math.pow(ny, 3));
+
+          if (equation <= 0) {
+            points.push({
+              px: centerX + (x + offsetX) * scale,
+              py: centerY + y * scale,
+              // Сортируем от правого края и контура к центру для эффекта как на видео
+              order: Math.atan2(ny, nx) + Math.random() * 0.6
+            });
+          }
+        }
+      }
+
+      // Сортировка появления слов (сначала контур/правая часть, затем заполнение)
+      points.sort((a, b) => b.order - a.order);
+
+      points.forEach((pt, index) => {
+        const el = document.createElement('span');
+        el.className = 'love-word';
+        el.textContent = phrases[index % phrases.length];
+        el.style.left = pt.px + 'px';
+        el.style.top = pt.py + 'px';
+        el.style.color = colors[index % colors.length];
+        el.style.fontSize = Math.max(9, Math.min(13, w / 36)) + 'px';
+
+        container.appendChild(el);
+
+        setTimeout(() => {
+          el.classList.add('visible');
+          if (index === points.length - 1) {
+            setTimeout(() => container.classList.add('pulse'), 800);
+          }
+        }, index * 22);
+      });
+    }
+  </script>
+</body>
+</html>
